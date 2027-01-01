@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free magnet signup page</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #1b1f24;
+      --muted: #5c6570;
+      --line: #d9dee5;
+      --accent: #1f6feb;
+      --accent-soft: #dbe7fb;
+      --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    html[data-theme="dark"] {
+      --bg: #101317;
+      --card: #181c22;
+      --text: #e8edf2;
+      --muted: #9aa6b2;
+      --line: #2a313b;
+      --accent: #6aa4ff;
+      --accent-soft: #1c2c44;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header, main { max-width: 980px; margin: 0 auto; padding: 24px; }
+    header { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+    h1 { margin: 0 0 8px; font-size: 1.7rem; }
+    h2 { margin: 0 0 12px; font-size: 1.1rem; }
+    p { margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+    .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    label { display: block; font-size: 0.9rem; margin: 12px 0 6px; }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px;
+      font: inherit;
+    }
+    textarea { min-height: 88px; resize: vertical; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    button {
+      border: 1px solid var(--line);
+      background: var(--accent-soft);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font: inherit;
+      white-space: nowrap;
+    }
+    .preview {
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .preview h3 { margin: 0 0 8px; font-size: 1.6rem; }
+    .preview .signup {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .preview .signup input { flex: 1; }
+    .preview .signup button {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+    .status { min-height: 1.4em; color: var(--muted); }
+    @media (max-width: 800px) {
+      header, .layout, .preview .signup { display: flex; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Put your signup page live</h1>
+      <p class="muted">Paste a headline and your Beehiiv, ConvertKit, Substack, or Buttondown form URL. Download one HTML file. No account on this page. No tracking.</p>
+    </div>
+    <button type="button" id="theme-toggle">Dark mode</button>
+  </header>
+  <main class="layout">
+    <section class="card">
+      <h2>Your details</h2>
+      <label for="headline">Headline</label>
+      <input id="headline" type="text" maxlength="120" placeholder="Get the free tool">
+      <label for="subhead">One-sentence promise</label>
+      <textarea id="subhead" maxlength="280" placeholder="A working tool you can run this afternoon. Join the list and I will send the file."></textarea>
+      <label for="magnet">Free magnet name</label>
+      <input id="magnet" type="text" maxlength="80" placeholder="Free Magnet 1">
+      <label for="provider">Email provider</label>
+      <select id="provider">
+        <option value="beehiiv">Beehiiv</option>
+        <option value="convertkit">ConvertKit</option>
+        <option value="substack">Substack</option>
+        <option value="buttondown">Buttondown</option>
+        <option value="other">Other form URL</option>
+      </select>
+      <label for="form-url">Form or subscribe URL</label>
+      <input id="form-url" type="text" placeholder="Paste the form URL from your provider">
+      <label for="button-label">Button label</label>
+      <input id="button-label" type="text" maxlength="40" value="Send me the tool">
+      <div class="actions">
+        <button type="button" id="download">Download signup page</button>
+        <button type="button" id="copy">Copy HTML</button>
+      </div>
+      <p class="status" id="status"></p>
+    </section>
+    <section class="card preview" id="preview">
+      <p class="muted" id="preview-magnet">Free Magnet 1</p>
+      <h3 id="preview-headline">Get the free tool</h3>
+      <p id="preview-subhead">A working tool you can run this afternoon. Join the list and I will send the file.</p>
+      <form class="signup" id="preview-form" action="#" method="get">
+        <input type="email" placeholder="Email address" disabled>
+        <button type="button" id="preview-button">Send me the tool</button>
+      </form>
+      <p class="muted" id="preview-note">Preview only. The downloaded file uses your real form URL.</p>
+    </section>
+  </main>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var stored = null;
+      try { stored = localStorage.getItem("rebuild-landing-theme"); } catch (err) { stored = null; }
+      var theme = stored || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      root.setAttribute("data-theme", theme);
+      var toggle = document.getElementById("theme-toggle");
+      function syncLabel() {
+        toggle.textContent = root.getAttribute("data-theme") === "dark" ? "Light mode" : "Dark mode";
+      }
+      syncLabel();
+      toggle.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("rebuild-landing-theme", next); } catch (err) {}
+        syncLabel();
+      });
+
+      var fields = {
+        headline: document.getElementById("headline"),
+        subhead: document.getElementById("subhead"),
+        magnet: document.getElementById("magnet"),
+        provider: document.getElementById("provider"),
+        formUrl: document.getElementById("form-url"),
+        button: document.getElementById("button-label")
+      };
+
+      function valueOr(el, fallback) {
+        var text = (el.value || "").trim();
+        return text || fallback;
+      }
+
+      function updatePreview() {
+        document.getElementById("preview-headline").textContent = valueOr(fields.headline, "Get the free tool");
+        document.getElementById("preview-subhead").textContent = valueOr(fields.subhead, "A working tool you can run this afternoon. Join the list and I will send the file.");
+        document.getElementById("preview-magnet").textContent = valueOr(fields.magnet, "Free Magnet 1");
+        document.getElementById("preview-button").textContent = valueOr(fields.button, "Send me the tool");
+      }
+
+      Object.keys(fields).forEach(function (key) {
+        fields[key].addEventListener("input", updatePreview);
+        fields[key].addEventListener("change", updatePreview);
+      });
+      updatePreview();
+
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function buildPage() {
+        var headline = valueOr(fields.headline, "Get the free tool");
+        var subhead = valueOr(fields.subhead, "A working tool you can run this afternoon. Join the list and I will send the file.");
+        var magnet = valueOr(fields.magnet, "Free Magnet 1");
+        var button = valueOr(fields.button, "Send me the tool");
+        var formUrl = (fields.formUrl.value || "").trim();
+        var provider = fields.provider.value;
+        if (!formUrl) {
+          return { error: "Paste your form or subscribe URL first." };
+        }
+        var html = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>" + escapeHtml(headline) + "</title>\n<style>\nbody{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;background:#f4f5f7;color:#1b1f24;}\nmain{max-width:640px;margin:0 auto;padding:48px 24px;}\nh1{font-size:2rem;margin:0 0 12px;}\np{line-height:1.5;}\nform{display:flex;gap:8px;margin-top:24px;}\ninput,button{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid #d9dee5;}\nbutton{background:#1f6feb;color:#fff;border-color:#1f6feb;cursor:pointer;}\n.muted{color:#5c6570;font-size:0.95rem;}\n@media(max-width:640px){form{flex-direction:column;}}\n</style>\n</head>\n<body>\n<main>\n<p class=\"muted\">" + escapeHtml(magnet) + "</p>\n<h1>" + escapeHtml(headline) + "</h1>\n<p>" + escapeHtml(subhead) + "</p>\n<form action=\"" + escapeHtml(formUrl) + "\" method=\"get\">\n<input type=\"email\" name=\"email\" placeholder=\"Email address\" required>\n<button type=\"submit\">" + escapeHtml(button) + "</button>\n</form>\n<p class=\"muted\">Signup handled by " + escapeHtml(provider) + ". This page does not store emails.</p>\n</main>\n</body>\n</html>\n";
+        return { html: html };
+      }
+
+      document.getElementById("download").addEventListener("click", function () {
+        var result = buildPage();
+        var status = document.getElementById("status");
+        if (result.error) {
+          status.textContent = result.error;
+          return;
+        }
+        var blob = new Blob([result.html], { type: "text/html" });
+        var link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "signup.html";
+        link.click();
+        URL.revokeObjectURL(link.href);
+        status.textContent = "Downloaded signup.html. Open it locally or upload that one file.";
+      });
+
+      document.getElementById("copy").addEventListener("click", function () {
+        var result = buildPage();
+        var status = document.getElementById("status");
+        if (result.error) {
+          status.textContent = result.error;
+          return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(result.html);
+        }
+        status.textContent = "HTML copied.";
+      });
+    })();
+  </script>
+</body>
+</html>
