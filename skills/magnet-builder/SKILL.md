@@ -2,7 +2,7 @@
 
 Turn 1 piece of advice or a workflow the user already knows into a real, runnable free magnet in one session.
 
-Use this skill in weeks 4 and 8, and whenever they need Free Magnet 1, 2, or 3 behind the email signup.
+Use this skill in weeks 4 and 8, and whenever they need Free Magnet 1, 2, or 3 behind the unlock page.
 
 ## Input
 
@@ -30,17 +30,29 @@ Default to HTML when the user is non-technical. Default to a Python script when 
 
 - Ship working files in the workspace, not a plan to build later.
 - Keep the core engine, private data, and audience list out of the public download.
-- Gate the download or the full file behind the email signup. The public page can show the promise and a sample.
+- Gate the zip behind `landing-page/unlock-template.html` or the builder in `landing-page/index.html`. The public page can show the promise and the unlock steps.
 - Use British spelling in user-facing copy. Use `$` for money.
 - No external package installs. No API keys required to try the free version.
 - Include a 5-line README: what it does, how to run it, what stays private.
+
+## Unlock page and deploy
+
+After the magnet files exist, help them ship the unlock page:
+
+1. Edit `SETTINGS` in `landing-page/unlock-template.html`, or fill the builder in `landing-page/index.html` and download `index.html`.
+2. Zip the skill folder with `SKILL.md` inside.
+3. Put `index.html` and the zip in the same folder.
+4. Drop both on Cloudflare Pages, Netlify, or Vercel.
+5. Share the link.
+
+Tell them the truth about the gate: the trust timer is zero-setup and useful for X, YouTube, or Substack. It is not real verification. Static page source always exposes the zip link. For strict gating, use a Telegram admin bot that sends the zip only after it checks channel membership.
 
 ## Session output
 
 Deliver:
 
 1. The runnable magnet files
-2. A one-paragraph signup-page blurb
+2. Unlock-page settings or a one-paragraph page blurb
 3. What stays private
 4. The Day 14 or week-4 ship check: can a stranger run this the same afternoon?
 

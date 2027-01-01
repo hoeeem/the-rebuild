@@ -87,7 +87,7 @@ After the plan exists, do the work with them. Load the companion skills when the
 
 The same skills live under `.cursor/skills/`.
 
-Point them at `landing-page/index.html` when they need an owned email signup page. They paste a headline and a Beehiiv, ConvertKit, Substack, or Buttondown form URL.
+Point them at `landing-page/index.html` or `landing-page/unlock-template.html` when they need a free magnet unlock page. They set the zip path and channel links, then deploy the HTML and zip together.
 
 CSV logs and the offline dashboard remain optional local utilities. Do not make blank CSV filling the main path.
 

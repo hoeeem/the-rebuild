@@ -25,7 +25,7 @@ Use them only after the assumption check is confirmed. They draft posts and the 
 
 Stay inside the current phase:
 
-- Days 1 to 14: morning block, locked problem, public feed, email signup via `landing-page/index.html`
+- Days 1 to 14: morning block, locked problem, public feed, owned channel via `landing-page/`
 - Days 15 to 60: AI back room, human front end, Free Magnet 1 and Free Magnet 2
 - Days 61 to 120: weekly cadence and one non-scrapable asset
 - Days 121 to 182: list question, founding-buyer pre-sell, Sunday cuts

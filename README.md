@@ -57,15 +57,23 @@ These skills do the week's work with you:
 
 The same files live under `.cursor/skills/`. Root coaching instructions live in `SKILL.md`, `.cursor/skills/the-rebuild/SKILL.md`, `AGENTS.md`, and `CLAUDE.md`.
 
-## Signup page in 10 minutes
+## Unlock page in 10 minutes
 
-Open `landing-page/index.html` in a browser. Paste:
+Open `landing-page/index.html` in a browser, fill in the skill name, zip path, and channel links, then download `index.html`. Or edit the `SETTINGS` block in `landing-page/unlock-template.html` and rename that file.
 
-- your headline
-- your free magnet name
-- your Beehiiv, ConvertKit, Substack, or Buttondown form URL
+5-step static deploy:
 
-Download `signup.html` and put that one file live. Neutral light and dark UI. No CDN. No tracking.
+1. Edit settings, or download the builder file.
+2. Zip your skill folder with `SKILL.md` inside.
+3. Put `index.html` and the zip in the same folder.
+4. Drop both on Cloudflare Pages, Netlify, or Vercel.
+5. Share the link.
+
+The page runs a 3-stage unlock: optional post link, follow or subscribe buttons, then a trust timer and zip download. Progress stays in `localStorage`. No login, no database, no CDN.
+
+The timer is zero-setup and useful for X, YouTube, or Substack. It is not real verification. A static page always exposes the zip link. For strict gating, use a Telegram admin bot that sends the zip only after it checks channel membership.
+
+Full notes: `landing-page/README.md`.
 
 ## The 182-day plan
 

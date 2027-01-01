@@ -19,6 +19,7 @@ DASHBOARD = SCRIPTS / "build_dashboard.py"
 REDACT = SCRIPTS / "redact.py"
 EXTRACT = SCRIPTS / "extract.py"
 LANDING = ROOT / "landing-page" / "index.html"
+UNLOCK = ROOT / "landing-page" / "unlock-template.html"
 PYTHON = sys.executable
 
 ASSET_LINK = re.compile(
@@ -237,14 +238,29 @@ class DashboardTests(unittest.TestCase):
 class RepoSurfaceTests(unittest.TestCase):
     def test_landing_page_is_offline_and_self_contained(self):
         self.assertTrue(LANDING.exists())
-        html = LANDING.read_text(encoding="utf-8")
+        self.assertTrue(UNLOCK.exists())
+        builder = LANDING.read_text(encoding="utf-8")
+        html = UNLOCK.read_text(encoding="utf-8")
+        self.assertIn("<!DOCTYPE html>", builder)
+        self.assertIn("theme-toggle", builder)
+        self.assertIn("magnetName", builder)
         self.assertIn("<!DOCTYPE html>", html)
-        self.assertIn("theme-toggle", html)
-        self.assertIn("form-url", html)
-        self.assertIn("headline", html)
-        self.assertIsNone(ASSET_LINK.search(html), "Landing page must not load external assets")
-        self.assertIsNone(ANY_HTTP.search(html), "Landing page source must stay fully offline")
+        self.assertIn("const SETTINGS", html)
+        self.assertIn("magnetName", html)
+        self.assertIn("requirePostLink", html)
+        self.assertIn("timerSeconds", html)
+        self.assertIn("zipUrl", html)
+        self.assertIn("setupSteps", html)
+        for key in ("x:", "youtube:", "telegram:", "substack:"):
+            self.assertIn(key, html)
+        self.assertIn("localStorage", html)
+        self.assertIsNone(ASSET_LINK.search(builder), "Builder must not load external assets")
+        self.assertIsNone(ASSET_LINK.search(html), "Unlock page must not load external assets")
+        self.assertNotIn("fonts.googleapis", builder)
         self.assertNotIn("fonts.googleapis", html)
+        self.assertNotIn("<script src=", builder.lower())
+        self.assertNotIn("<script src=", html.lower())
+        self.assertNotIn("<link ", html.lower())
 
     def test_skill_copies_are_identical(self):
         pairs = [
