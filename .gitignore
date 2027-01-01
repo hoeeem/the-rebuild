@@ -5,7 +5,7 @@ __pycache__/
 .venv/
 venv/
 dashboard.html
-my-rebuild-plan.md
+/my-rebuild-plan.md
 work/
 data/time-audit.csv
 data/streak-log.csv
