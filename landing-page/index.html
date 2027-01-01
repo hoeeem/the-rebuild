@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free magnet unlock builder</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #1b1f24;
+      --muted: #5c6570;
+      --line: #d9dee5;
+      --accent: #1f6feb;
+      --accent-soft: #dbe7fb;
+      --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    html[data-theme="dark"] {
+      --bg: #101317;
+      --card: #181c22;
+      --text: #e8edf2;
+      --muted: #9aa6b2;
+      --line: #2a313b;
+      --accent: #6aa4ff;
+      --accent-soft: #1c2c44;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header, main { max-width: 1080px; margin: 0 auto; padding: 24px; }
+    header { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+    h1 { margin: 0 0 8px; font-size: 1.7rem; }
+    h2 { margin: 0 0 12px; font-size: 1.1rem; }
+    p { margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+    .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    label { display: block; font-size: 0.9rem; margin: 12px 0 6px; }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px;
+      font: inherit;
+    }
+    textarea { min-height: 96px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    button {
+      border: 1px solid var(--line);
+      background: var(--accent-soft);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font: inherit;
+      white-space: nowrap;
+    }
+    iframe {
+      width: 100%;
+      min-height: 640px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+    }
+    .status { min-height: 1.4em; color: var(--muted); }
+    @media (max-width: 860px) {
+      header, .layout, .row { display: flex; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Build your unlock page</h1>
+      <p class="muted">Fill in the skill details and channel links, then download a ready-to-deploy <code>index.html</code>. You can also edit the <code>SETTINGS</code> block in <code>unlock-template.html</code> directly. No login. No database. No tracking.</p>
+    </div>
+    <button type="button" id="theme-toggle">Dark mode</button>
+  </header>
+  <main class="layout">
+    <section class="card">
+      <h2>SETTINGS</h2>
+      <label for="magnetName">magnetName</label>
+      <input id="magnetName" type="text" value="Free Magnet 1">
+      <label for="tagline">tagline</label>
+      <input id="tagline" type="text" value="A working skill you can run this afternoon.">
+      <div class="row">
+        <div>
+          <label for="accentColor">accentColor</label>
+          <input id="accentColor" type="text" value="#1f6feb">
+        </div>
+        <div>
+          <label for="zipUrl">zipUrl</label>
+          <input id="zipUrl" type="text" value="./my-skill.zip">
+        </div>
+      </div>
+      <label for="setupSteps">setupSteps</label>
+      <textarea id="setupSteps">1. Unzip the file.
+2. Open SKILL.md.
+3. Drop the folder into your agent skills directory.
+4. Ask the agent to load the skill and run it.</textarea>
+      <div class="row">
+        <div>
+          <label for="requirePostLink">requirePostLink</label>
+          <select id="requirePostLink">
+            <option value="true" selected>true</option>
+            <option value="false">false</option>
+          </select>
+        </div>
+        <div>
+          <label for="timerSeconds">timerSeconds</label>
+          <input id="timerSeconds" type="number" min="1" value="8">
+        </div>
+      </div>
+      <label for="x">x</label>
+      <input id="x" type="text" value="https://x.com/intent/follow?screen_name=YOURNAME" placeholder="Leave blank to hide this button">
+      <label for="youtube">youtube</label>
+      <input id="youtube" type="text" value="https://www.youtube.com/@YOURNAME?sub_confirmation=1" placeholder="Leave blank to hide this button">
+      <label for="telegram">telegram</label>
+      <input id="telegram" type="text" value="https://t.me/YOURCHANNEL" placeholder="Leave blank to hide this button">
+      <label for="substack">substack</label>
+      <input id="substack" type="text" value="https://YOURNAME.substack.com" placeholder="Newsletter, Beehiiv, ConvertKit, or Substack URL">
+      <div class="actions">
+        <button type="button" id="download">Download index.html</button>
+        <button type="button" id="copy">Copy HTML</button>
+        <button type="button" id="refresh">Refresh preview</button>
+      </div>
+      <p class="status" id="status"></p>
+    </section>
+    <section>
+      <h2>Preview</h2>
+      <iframe id="preview" title="Unlock page preview"></iframe>
+    </section>
+  </main>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var stored = null;
+      try { stored = localStorage.getItem("rebuild-landing-theme"); } catch (err) { stored = null; }
+      var theme = stored || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      root.setAttribute("data-theme", theme);
+      var toggle = document.getElementById("theme-toggle");
+      function syncLabel() {
+        toggle.textContent = root.getAttribute("data-theme") === "dark" ? "Light mode" : "Dark mode";
+      }
+      syncLabel();
+      toggle.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("rebuild-landing-theme", next); } catch (err) {}
+        syncLabel();
+      });
+
+      function field(id) {
+        return document.getElementById(id);
+      }
+
+      function currentSettings() {
+        return {
+          magnetName: field("magnetName").value.trim() || "Free Magnet 1",
+          tagline: field("tagline").value.trim() || "A working skill you can run this afternoon.",
+          accentColor: field("accentColor").value.trim() || "#1f6feb",
+          zipUrl: field("zipUrl").value.trim() || "./my-skill.zip",
+          setupSteps: field("setupSteps").value,
+          requirePostLink: field("requirePostLink").value === "true",
+          timerSeconds: Number(field("timerSeconds").value) || 8,
+          x: field("x").value.trim(),
+          youtube: field("youtube").value.trim(),
+          telegram: field("telegram").value.trim(),
+          substack: field("substack").value.trim()
+        };
+      }
+
+      function jsString(value) {
+        return JSON.stringify(String(value));
+      }
+
+      function buildPage(settings) {
+        return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>" +
+          settings.magnetName.replace(/</g, "") +
+          "</title>\n<script>\nconst SETTINGS = {\n" +
+          "  magnetName: " + jsString(settings.magnetName) + ",\n" +
+          "  tagline: " + jsString(settings.tagline) + ",\n" +
+          "  accentColor: " + jsString(settings.accentColor) + ",\n" +
+          "  zipUrl: " + jsString(settings.zipUrl) + ",\n" +
+          "  setupSteps: " + jsString(settings.setupSteps) + ",\n" +
+          "  requirePostLink: " + (settings.requirePostLink ? "true" : "false") + ",\n" +
+          "  timerSeconds: " + settings.timerSeconds + ",\n" +
+          "  x: " + jsString(settings.x) + ",\n" +
+          "  youtube: " + jsString(settings.youtube) + ",\n" +
+          "  telegram: " + jsString(settings.telegram) + ",\n" +
+          "  substack: " + jsString(settings.substack) + "\n" +
+          "};\n<\/script>\n" +
+          UNLOCK_PAGE_REST;
+      }
+
+      var UNLOCK_PAGE_REST = [
+        "<style>",
+        ":root{--bg:#f4f5f7;--card:#fff;--text:#1b1f24;--muted:#5c6570;--line:#d9dee5;--accent:#1f6feb;--accent-soft:#dbe7fb;--font:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}",
+        "html[data-theme=dark]{--bg:#101317;--card:#181c22;--text:#e8edf2;--muted:#9aa6b2;--line:#2a313b;--accent-soft:#1c2c44}",
+        "*{box-sizing:border-box}body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.5}",
+        "header,main{max-width:680px;margin:0 auto;padding:24px}header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}",
+        "h1{margin:0 0 8px;font-size:1.8rem}p{margin:0 0 12px}.muted{color:var(--muted)}",
+        ".card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}",
+        ".steps{display:flex;gap:8px;margin-bottom:16px}.step{flex:1;border:1px solid var(--line);border-radius:999px;padding:6px 10px;text-align:center;font-size:.85rem;color:var(--muted)}",
+        ".step.active{border-color:var(--accent);color:var(--text);background:var(--accent-soft)}",
+        "label{display:block;margin:12px 0 6px}input,textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:8px;padding:10px;font:inherit}",
+        "textarea{min-height:140px}.actions,.channels{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}",
+        "button,.btn{border:1px solid var(--line);background:var(--accent-soft);color:var(--text);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;text-decoration:none;display:inline-block;white-space:nowrap}",
+        ".primary{background:var(--accent);color:#fff;border-color:transparent}.progress{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin:12px 0}",
+        ".progress>span{display:block;height:100%;width:0;background:var(--accent)}.hidden{display:none}.status{min-height:1.4em;color:var(--muted)}",
+        "</style></head><body>",
+        "<header><div><p class='muted' id='magnet-label'></p><h1 id='tagline'></h1></div><button type='button' id='theme-toggle'>Dark mode</button></header>",
+        "<main><div class='steps'><div class='step' id='step-1'>1. Post link</div><div class='step' id='step-2'>2. Follow</div><div class='step' id='step-3'>3. Unlock</div></div>",
+        "<section class='card' id='stage-1'><h2>Paste your post link</h2><p class='muted'>Share a public X, Threads, or LinkedIn post. The link stays in this browser. Nothing is sent to a server.</p><label for='post-link'>Post URL</label><input id='post-link' type='url' placeholder='Paste the post URL'><div class='actions'><button type='button' class='primary' id='save-post'>Save and continue</button></div><p class='status' id='stage-1-status'></p></section>",
+        "<section class='card hidden' id='stage-2'><h2>Follow, subscribe, or join</h2><p class='muted'>Open a channel. The unlock timer starts when you click. This is a trust timer, not a membership check.</p><div class='channels' id='channel-buttons'></div><div class='actions'><button type='button' id='start-timer'>Start timer without a channel</button></div><div class='progress'><span id='timer-bar'></span></div><p class='status' id='stage-2-status'></p></section>",
+        "<section class='card hidden' id='stage-3'><h2>Unlocked</h2><p class='muted'>Download the zip, then follow the setup steps.</p><div class='actions'><a class='btn primary' id='download-zip' href='./my-skill.zip' download>Download zip</a><button type='button' id='copy-steps'>Copy setup steps</button></div><label for='setup-steps'>Setup steps</label><textarea id='setup-steps' readonly></textarea><p class='status' id='stage-3-status'></p></section>",
+        "</main><script>",
+        "(function(){",
+        "var settings=SETTINGS;document.documentElement.style.setProperty('--accent',settings.accentColor||'#1f6feb');",
+        "document.getElementById('magnet-label').textContent=settings.magnetName||'Free Magnet 1';",
+        "document.getElementById('tagline').textContent=settings.tagline||'';document.title=settings.magnetName||'Free magnet unlock';",
+        "var storageKey='rebuild-unlock:'+(settings.magnetName||'magnet');var state={postLink:'',unlocked:false};",
+        "try{var saved=JSON.parse(localStorage.getItem(storageKey)||'{}');if(saved&&typeof saved==='object'){state.postLink=saved.postLink||'';state.unlocked=!!saved.unlocked;}}catch(err){}",
+        "function persist(){try{localStorage.setItem(storageKey,JSON.stringify(state));}catch(err){}}",
+        "var root=document.documentElement;var storedTheme=null;try{storedTheme=localStorage.getItem('rebuild-unlock-theme');}catch(err){}",
+        "var theme=storedTheme||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');root.setAttribute('data-theme',theme);",
+        "var toggle=document.getElementById('theme-toggle');function syncLabel(){toggle.textContent=root.getAttribute('data-theme')==='dark'?'Light mode':'Dark mode';}syncLabel();",
+        "toggle.addEventListener('click',function(){var next=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',next);try{localStorage.setItem('rebuild-unlock-theme',next);}catch(err){}syncLabel();});",
+        "function showStage(n){[1,2,3].forEach(function(i){document.getElementById('stage-'+i).classList.toggle('hidden',i!==n);document.getElementById('step-'+i).classList.toggle('active',i===n);});}",
+        "function looksLikePostUrl(value){try{var url=new URL(value.trim());var host=url.hostname.replace(/^www\\./,'').toLowerCase();return host==='x.com'||host==='twitter.com'||host==='threads.net'||host==='threads.com'||host==='linkedin.com'||host.slice(-13)==='.linkedin.com';}catch(err){return false;}}",
+        "var channels=[{key:'x',label:'X'},{key:'youtube',label:'YouTube'},{key:'telegram',label:'Telegram'},{key:'substack',label:'Substack'}];",
+        "var channelBox=document.getElementById('channel-buttons');channels.forEach(function(channel){var href=(settings[channel.key]||'').trim();if(!href)return;var link=document.createElement('a');link.className='btn';link.href=href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=channel.label;link.addEventListener('click',function(){startTimer();});channelBox.appendChild(link);});",
+        "var timerId=null;function startTimer(){if(state.unlocked){showStage(3);return;}if(timerId)return;var total=Math.max(1,Number(settings.timerSeconds)||8);var started=Date.now();var bar=document.getElementById('timer-bar');var status=document.getElementById('stage-2-status');status.textContent='Unlocking in '+total+' seconds.';timerId=setInterval(function(){var elapsed=(Date.now()-started)/1000;var pct=Math.min(100,(elapsed/total)*100);bar.style.width=pct+'%';var left=Math.max(0,Math.ceil(total-elapsed));status.textContent=left?('Unlocking in '+left+' seconds.'):'Unlocked.';if(elapsed>=total){clearInterval(timerId);timerId=null;state.unlocked=true;persist();revealUnlock();}},100);}",
+        "function revealUnlock(){document.getElementById('download-zip').href=settings.zipUrl||'./my-skill.zip';document.getElementById('setup-steps').value=settings.setupSteps||'';showStage(3);}",
+        "document.getElementById('save-post').addEventListener('click',function(){var value=document.getElementById('post-link').value;var status=document.getElementById('stage-1-status');if(!looksLikePostUrl(value)){status.textContent='Paste a full X, Threads, or LinkedIn post URL.';return;}state.postLink=value.trim();persist();showStage(2);});",
+        "document.getElementById('start-timer').addEventListener('click',startTimer);",
+        "document.getElementById('copy-steps').addEventListener('click',function(){var text=document.getElementById('setup-steps').value;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text);}document.getElementById('stage-3-status').textContent='Setup steps copied.';});",
+        "if(state.unlocked){revealUnlock();}else if(!settings.requirePostLink||state.postLink){if(state.postLink)document.getElementById('post-link').value=state.postLink;showStage(settings.requirePostLink&&!state.postLink?1:2);}else{showStage(1);}if(!settings.requirePostLink){document.getElementById('step-1').classList.add('hidden');}",
+        "})();",
+        "<\/script></body></html>"
+      ].join("");
+
+      function refreshPreview() {
+        field("preview").srcdoc = buildPage(currentSettings());
+      }
+
+      ["magnetName", "tagline", "accentColor", "zipUrl", "setupSteps", "requirePostLink", "timerSeconds", "x", "youtube", "telegram", "substack"].forEach(function (id) {
+        field(id).addEventListener("input", refreshPreview);
+        field(id).addEventListener("change", refreshPreview);
+      });
+      field("refresh").addEventListener("click", refreshPreview);
+      refreshPreview();
+
+      field("download").addEventListener("click", function () {
+        var html = buildPage(currentSettings());
+        var blob = new Blob([html], { type: "text/html" });
+        var link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "index.html";
+        link.click();
+        URL.revokeObjectURL(link.href);
+        field("status").textContent = "Downloaded index.html. Put it next to your zip and deploy both files.";
+      });
+
+      field("copy").addEventListener("click", function () {
+        var html = buildPage(currentSettings());
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(html);
+        }
+        field("status").textContent = "HTML copied.";
+      });
+    })();
+  </script>
+</body>
+</html>
